@@ -1,0 +1,287 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 210 40% 98%;
+    --primary-glow: 221 83% 53%;
+
+    /* Brand blue - consistent blue color for both light and dark modes */
+    --brand-blue: 217 91% 60%;
+    --brand-blue-light: 217 91% 65%;
+    --brand-blue-dark: 217 91% 50%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --avatar-fallback-bg: 210 40% 96.1%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 94%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 0.5rem;
+
+    /* Modern glassmorphism design tokens */
+    --glass-bg: 255 255 255 / 0.1;
+    --glass-border: 255 255 255 / 0.2;
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    --section-bg: 255 255 255 / 0.05;
+    --section-border: 255 255 255 / 0.1;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* lovable Gradients for bg and cards */
+    --gradient-subtle: linear-gradient(180deg, hsl(250 20% 98%), hsl(250 20% 96%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(250 20% 98%));
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    /* Brand blue - consistent blue color for both light and dark modes */
+    --brand-blue: 217 91% 60%;
+    --brand-blue-light: 217 91% 65%;
+    --brand-blue-dark: 217 91% 50%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --avatar-fallback-bg: 217.2 32.6% 25.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --gradient-subtle: linear-gradient(180deg, hsl(222.2 84% 4.9%), hsl(217.2 32.6% 17.5%));
+    --gradient-card: linear-gradient(145deg, hsl(222.2 84% 4.9%), hsl(217.2 32.6% 17.5%));
+    /* React Day Picker overrides for dark mode */
+    --rdp-range_middle-color: hsl(209, 53%, 16%);
+    /* selection date text color for white bg visibility */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    background:
+      radial-gradient(ellipse at top, #e66465, transparent),
+      radial-gradient(ellipse at bottom, #4d9f0c, transparent);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: 'calt' on, 'liga' on;
+  }
+}
+
+@layer components {
+  /* Glassmorphism form components */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground font-medium py-2 px-4 rounded-lg transition-colors;
+  }
+
+  .btn-primary:hover {
+    @apply opacity-90;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground font-medium py-2 px-4 rounded-lg transition-colors;
+  }
+
+  .btn-secondary:hover {
+    @apply opacity-90;
+  }
+}
+@layer utilities {
+  .bg-gradient-subtle {
+    background-image: var(--gradient-subtle);
+  }
+  .bg-gradient-card {
+    background-image: var(--gradient-card);
+  }
+  /* Tooltip Animations */
+  @keyframes slide-up-fade {
+    0% { opacity: 0; transform: translateY(6px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes slide-down-fade {
+    0% { opacity: 0; transform: translateY(-6px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes slide-left-fade {
+    0% { opacity: 0; transform: translateX(6px) scale(0.95); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  @keyframes slide-right-fade {
+    0% { opacity: 0; transform: translateX(-6px) scale(0.95); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .animate-slide-up-fade {
+    animation: slide-up-fade 0.25s ease-out forwards;
+  }
+
+  .animate-slide-down-fade {
+    animation: slide-down-fade 0.25s ease-out forwards;
+  }
+
+  .animate-slide-left-fade {
+    animation: slide-left-fade 0.25s ease-out forwards;
+  }
+
+  .animate-slide-right-fade {
+    animation: slide-right-fade 0.25s ease-out forwards;
+  }
+}
+
+/* Modern, minimal scrollbar */
+@layer base {
+  :root {
+    --scrollbar-track: hsl(0 0% 95%);
+    --scrollbar-thumb: hsl(231, 7%, 81%);
+    --scrollbar-thumb-hover: hsl(0, 0%, 56%);
+  }
+
+  .dark {
+    --scrollbar-track: hsl(222.2 84% 4.9%);
+    --scrollbar-thumb: hsla(210, 36%, 22%, 0.5);
+    --scrollbar-thumb-hover: hsl(210 40% 98% / 0.8);
+  }
+
+  /* For Webkit browsers */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 10px;
+    transition: background 0.2s ease-in-out;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  /* For Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+@layer utilities {
+  @keyframes clock-spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .animate-clock-spin {
+    animation: clock-spin 2s linear infinite;
+  }
+}
+/* XY Flow overrides for dark mode */
+.dark .react-flow__controls-button, .dark .react-flow__minimap {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.dark .react-flow__controls-button:hover {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.dark .react-flow__controls-button svg {
+  fill: currentColor;
+  max-width: 14px;
+  max-height: 14px;
+}

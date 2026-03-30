@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Management MVP - API Integration Test Runner</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2563eb;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 15px;
+        }
+        
+        .test-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .test-button {
+            padding: 12px 20px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .test-button:hover {
+            background: #2563eb;
+        }
+        
+        .test-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .test-button.running {
+            background: #f59e0b;
+        }
+        
+        .test-button.success {
+            background: #10b981;
+        }
+        
+        .test-button.error {
+            background: #ef4444;
+        }
+        
+        .config-section {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .config-item label {
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        .config-item input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .output {
+            background: #111827;
+            color: #f3f4f6;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            max-height: 600px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 20px;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #6b7280;
+        }
+        
+        .status-dot.online {
+            background: #10b981;
+        }
+        
+        .status-dot.offline {
+            background: #ef4444;
+        }
+        
+        .clear-button {
+            padding: 8px 16px;
+            background: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .clear-button:hover {
+            background: #4b5563;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff40;
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .instructions {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            margin: 0 0 10px 0;
+            color: #92400e;
+        }
+        
+        .instructions p {
+            margin: 5px 0;
+            color: #451a03;
+            font-size: 14px;
+        }
+        
+        .instructions code {
+            background: #fbbf24;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Lead Management MVP - API Integration Test Runner</h1>
+        
+        <div class="instructions">
+            <h3>📋 Instructions</h3>
+            <p>1. Ensure your backend services are running on the configured ports</p>
+            <p>2. Run the SQL script <code>test-data-setup.sql</code> to create test users and data</p>
+            <p>3. Update the API configuration below if needed</p>
+            <p>4. Click "Run All Tests" or individual test suites to start testing</p>
+            <p>5. Monitor the output console for detailed test results</p>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">Checking services...</span>
+            </div>
+            <button class="clear-button" onclick="clearOutput()">Clear Output</button>
+        </div>
+        
+        <div class="config-section">
+            <h3>🔧 API Configuration</h3>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label>API Gateway URL</label>
+                    <input type="text" id="apiGateway" value="https://f1ebc1fef674.ngrok-free.app">
+                </div>
+                <div class="config-item">
+                    <label>Auth Service URL</label>
+                    <input type="text" id="authService" value="http://localhost:8081">
+                </div>
+                <div class="config-item">
+                    <label>Tenant Mgmt URL</label>
+                    <input type="text" id="tenantService" value="http://localhost:8082">
+                </div>
+                <div class="config-item">
+                    <label>Platform Admin URL</label>
+                    <input type="text" id="platformService" value="http://localhost:8083">
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-controls">
+            <button class="test-button" id="runAllBtn" onclick="runAllTests()">
+                🚀 Run All Tests
+            </button>
+            <button class="test-button" onclick="runHealthTests()">
+                🏥 Health Check
+            </button>
+            <button class="test-button" onclick="runAuthTests()">
+                🔐 Authentication
+            </button>
+            <button class="test-button" onclick="runLeadTests()">
+                📊 Lead API
+            </button>
+            <button class="test-button" onclick="runTenantTests()">
+                🏢 Multi-Tenant
+            </button>
+            <button class="test-button" onclick="runBulkTests()">
+                📦 Bulk Operations
+            </button>
+            <button class="test-button" onclick="runErrorTests()">
+                🚨 Error Handling
+            </button>
+            <button class="test-button" onclick="runPerfTests()">
+                ⚡ Performance
+            </button>
+        </div>
+        
+        <div class="output" id="output">
+<span style="color: #60a5fa;">🧪 API Integration Test Runner Ready</span>
+<span style="color: #9ca3af;">=====================================</span>
+
+<span style="color: #fbbf24;">📋 Pre-requisites:</span>
+1. Backend services running (ports 8080-8083)
+2. PostgreSQL database with test data
+3. Run test-data-setup.sql script first
+
+<span style="color: #34d399;">🚀 Ready to test!</span> Click any test button above to begin.
+
+Available test commands (also available in browser console):
+- runApiIntegrationTests() - Run all tests
+- runHealthCheckTests() - Test service health
+- runAuthenticationTests() - Test authentication flows
+- runLeadApiTests() - Test lead CRUD operations
+- runMultiTenantTests() - Test tenant isolation
+- runBulkOperationTests() - Test bulk operations
+- runErrorHandlingTests() - Test error scenarios
+- runPerformanceTests() - Test performance metrics
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        let currentTest = null;
+        
+        // Override console.log to capture output
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const output = document.getElementById('output');
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            output.textContent += '\n' + message;
+            output.scrollTop = output.scrollHeight;
+        };
+        
+        // Button state management
+        function setButtonState(buttonId, state) {
+            const button = document.getElementById(buttonId);
+            if (!button) return;
+            
+            button.className = `test-button ${state}`;
+            
+            switch (state) {
+                case 'running':
+                    button.innerHTML = button.innerHTML.replace(/^[^>]*>/, '<div class="spinner"></div>');
+                    button.disabled = true;
+                    break;
+                case 'success':
+                    button.innerHTML = button.innerHTML.replace(/<div class="spinner"><\/div>/, '✅');
+                    button.disabled = false;
+                    break;
+                case 'error':
+                    button.innerHTML = button.innerHTML.replace(/<div class="spinner"><\/div>/, '❌');
+                    button.disabled = false;
+                    break;
+                default:
+                    button.disabled = false;
+            }
+        }
+        
+        // Clear output
+        function clearOutput() {
+            document.getElementById('output').textContent = '🧪 Output cleared. Ready for new tests.\n';
+        }
+        
+        // Check service status
+        async function checkServiceStatus() {
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            
+            try {
+                const apiGateway = document.getElementById('apiGateway').value;
+                const response = await fetch(`${apiGateway}/actuator/health`, {
+                    method: 'GET',
+                    timeout: 5000
+                });
+                
+                if (response.ok) {
+                    statusDot.className = 'status-dot online';
+                    statusText.textContent = 'Services Online';
+                } else {
+                    statusDot.className = 'status-dot offline';
+                    statusText.textContent = 'Services Offline';
+                }
+            } catch (error) {
+                statusDot.className = 'status-dot offline';
+                statusText.textContent = 'Services Unreachable';
+            }
+        }
+        
+        // Test execution functions
+        async function runAllTests() {
+            if (currentTest) return;
+            currentTest = 'all';
+            
+            setButtonState('runAllBtn', 'running');
+            clearOutput();
+            
+            try {
+                if (typeof window.runApiIntegrationTests === 'function') {
+                    await window.runApiIntegrationTests();
+                    setButtonState('runAllBtn', 'success');
+                } else {
+                    console.log('❌ Test functions not loaded. Please ensure the application is running.');
+                    setButtonState('runAllBtn', 'error');
+                }
+            } catch (error) {
+                console.log('❌ Test execution failed:', error.message);
+                setButtonState('runAllBtn', 'error');
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        async function runHealthTests() {
+            if (currentTest) return;
+            currentTest = 'health';
+            
+            const button = document.querySelector('[onclick="runHealthTests()"]');
+            button.className = 'test-button running';
+            button.innerHTML = '<div class="spinner"></div> Health Check';
+            
+            try {
+                if (typeof window.runHealthCheckTests === 'function') {
+                    await window.runHealthCheckTests();
+                    button.className = 'test-button success';
+                    button.innerHTML = '✅ Health Check';
+                } else {
+                    throw new Error('Test functions not available');
+                }
+            } catch (error) {
+                console.log('❌ Health check failed:', error.message);
+                button.className = 'test-button error';
+                button.innerHTML = '❌ Health Check';
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        async function runAuthTests() {
+            if (currentTest) return;
+            currentTest = 'auth';
+            
+            const button = document.querySelector('[onclick="runAuthTests()"]');
+            button.className = 'test-button running';
+            button.innerHTML = '<div class="spinner"></div> Authentication';
+            
+            try {
+                if (typeof window.runAuthenticationTests === 'function') {
+                    await window.runAuthenticationTests();
+                    button.className = 'test-button success';
+                    button.innerHTML = '✅ Authentication';
+                } else {
+                    throw new Error('Test functions not available');
+                }
+            } catch (error) {
+                console.log('❌ Authentication tests failed:', error.message);
+                button.className = 'test-button error';
+                button.innerHTML = '❌ Authentication';
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        async function runLeadTests() {
+            if (currentTest) return;
+            currentTest = 'leads';
+            
+            const button = document.querySelector('[onclick="runLeadTests()"]');
+            button.className = 'test-button running';
+            button.innerHTML = '<div class="spinner"></div> Lead API';
+            
+            try {
+                if (typeof window.runLeadApiTests === 'function') {
+                    await window.runLeadApiTests();
+                    button.className = 'test-button success';
+                    button.innerHTML = '✅ Lead API';
+                } else {
+                    throw new Error('Test functions not available');
+                }
+            } catch (error) {
+                console.log('❌ Lead API tests failed:', error.message);
+                button.className = 'test-button error';
+                button.innerHTML = '❌ Lead API';
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        async function runTenantTests() {
+            if (currentTest) return;
+            currentTest = 'tenant';
+            
+            const button = document.querySelector('[onclick="runTenantTests()"]');
+            button.className = 'test-button running';
+            button.innerHTML = '<div class="spinner"></div> Multi-Tenant';
+            
+            try {
+                if (typeof window.runMultiTenantTests === 'function') {
+                    await window.runMultiTenantTests();
+                    button.className = 'test-button success';
+                    button.innerHTML = '✅ Multi-Tenant';
+                } else {
+                    throw new Error('Test functions not available');
+                }
+            } catch (error) {
+                console.log('❌ Multi-tenant tests failed:', error.message);
+                button.className = 'test-button error';
+                button.innerHTML = '❌ Multi-Tenant';
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        async function runBulkTests() {
+            if (currentTest) return;
+            currentTest = 'bulk';
+            
+            const button = document.querySelector('[onclick="runBulkTests()"]');
+            button.className = 'test-button running';
+            button.innerHTML = '<div class="spinner"></div> Bulk Operations';
+            
+            try {
+                if (typeof window.runBulkOperationTests === 'function') {
+                    await window.runBulkOperationTests();
+                    button.className = 'test-button success';
+                    button.innerHTML = '✅ Bulk Operations';
+                } else {
+                    throw new Error('Test functions not available');
+                }
+            } catch (error) {
+                console.log('❌ Bulk operation tests failed:', error.message);
+                button.className = 'test-button error';
+                button.innerHTML = '❌ Bulk Operations';
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        async function runErrorTests() {
+            if (currentTest) return;
+            currentTest = 'error';
+            
+            const button = document.querySelector('[onclick="runErrorTests()"]');
+            button.className = 'test-button running';
+            button.innerHTML = '<div class="spinner"></div> Error Handling';
+            
+            try {
+                if (typeof window.runErrorHandlingTests === 'function') {
+                    await window.runErrorHandlingTests();
+                    button.className = 'test-button success';
+                    button.innerHTML = '✅ Error Handling';
+                } else {
+                    throw new Error('Test functions not available');
+                }
+            } catch (error) {
+                console.log('❌ Error handling tests failed:', error.message);
+                button.className = 'test-button error';
+                button.innerHTML = '❌ Error Handling';
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        async function runPerfTests() {
+            if (currentTest) return;
+            currentTest = 'perf';
+            
+            const button = document.querySelector('[onclick="runPerfTests()"]');
+            button.className = 'test-button running';
+            button.innerHTML = '<div class="spinner"></div> Performance';
+            
+            try {
+                if (typeof window.runPerformanceTests === 'function') {
+                    await window.runPerformanceTests();
+                    button.className = 'test-button success';
+                    button.innerHTML = '✅ Performance';
+                } else {
+                    throw new Error('Test functions not available');
+                }
+            } catch (error) {
+                console.log('❌ Performance tests failed:', error.message);
+                button.className = 'test-button error';
+                button.innerHTML = '❌ Performance';
+            } finally {
+                currentTest = null;
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkServiceStatus();
+            setInterval(checkServiceStatus, 30000); // Check every 30 seconds
+            
+            console.log('🧪 Test Runner initialized');
+            console.log('⚡ You can also run tests directly from the browser console');
+        });
+    </script>
+</body>
+</html>
